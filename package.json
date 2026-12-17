@@ -8,6 +8,7 @@
     "test": "node --test \"test/*.test.mjs\""
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "grammy": "^1.48.0"
   },
   "engines": {

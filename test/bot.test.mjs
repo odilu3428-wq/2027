@@ -6,6 +6,10 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import * as T from "../src/texts.mjs";
 import { webhookSecret } from "../src/env.mjs";
+import { resetMemoryStores } from "../src/store.mjs";
+
+process.env.BOT_STORE = "memory";
+const ADMIN = T.ADMIN_IDS[0];
 
 const TOKEN = "123456:TEST_token-for-tests";
 const SITE = "https://bot-test.netlify.app";
@@ -68,10 +72,14 @@ const { default: setupFn } = await import("../netlify/functions/setup.mjs");
 const { default: deployFn } = await import("../netlify/functions/deploy-succeeded.mjs");
 
 let updateId = 1;
-function update(text, { chatType = "private", firstName = "Ali" } = {}) {
-  const chat = chatType === "private" ? { id: 42, type: "private", first_name: firstName } : { id: -100, type: "supergroup", title: "Oila" };
+function update(text, { chatType = "private", firstName = "Ali", id = 42, username } = {}) {
+  const chat = chatType === "private" ? { id, type: "private", first_name: firstName } : { id: -100, type: "supergroup", title: "Oila" };
   const entities = text.startsWith("/") ? [{ type: "bot_command", offset: 0, length: text.split(" ")[0].length }] : undefined;
-  return { update_id: updateId++, message: { message_id: updateId, date: 0, chat, from: { id: 42, is_bot: false, first_name: firstName }, text, entities } };
+  return { update_id: updateId++, message: { message_id: updateId, date: 0, chat, from: { id, is_bot: false, first_name: firstName, username }, text, entities } };
+}
+function callback(data, id = ADMIN) {
+  return { update_id: updateId++, callback_query: { id: "cb" + updateId, from: { id, is_bot: false, first_name: "Admin" }, chat_instance: "x", data,
+    message: { message_id: 99, date: 0, chat: { id, type: "private" }, text: "..." } } };
 }
 async function post(body, secret) {
   const headers = { "content-type": "application/json" };
@@ -79,7 +87,8 @@ async function post(body, secret) {
   const req = new Request(`${SITE}/api/bot`, { method: "POST", headers, body: JSON.stringify(body) });
   return botFn(req, { site: { url: SITE } });
 }
-const sent = () => calls.filter((c) => c.method.startsWith("send"));
+const sent = () => calls.filter((c) => c.method.startsWith("send") && c.params.chat_id !== ADMIN);
+const toAdmin = () => calls.filter((c) => c.params?.chat_id === ADMIN);
 const visible = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
 test("/start: rasm + tabrik, so'ng yo'riqnoma va saytni ochish tugmalari", async () => {
@@ -128,13 +137,74 @@ test("guruhda: oddiy havola tugmasi (Web App guruhda ishlamaydi), oddiy xabarlar
   assert.equal(sent().length, 0);
 });
 
-test("shaxsiy chatdagi boshqa xabarga qisqa javob va tugmalar", async () => {
+test("foydalanuvchi xabar yozsa: «faqat sayt uchun» javobi, xabar adminga o'tkaziladi", async () => {
   reset();
-  await post(update("rahmat!"));
+  await post(update("rahmat!", { firstName: "Vali", username: "vali_uz", id: 77 }));
   const [msg, ...rest] = sent();
   assert.equal(rest.length, 0);
-  assert.equal(msg.params.text, T.OTHER);
+  assert.equal(msg.params.chat_id, 77);
+  assert.equal(msg.params.text, T.ONLY_SITE);
+  assert.match(visible(msg.params.text), /Xabaringiz adminga yuborildi/);
   assert.equal(msg.params.reply_markup.inline_keyboard[0][0].web_app.url, T.SITE_URL);
+  const admin = toAdmin();
+  assert.match(admin[0].params.text, /Foydalanuvchidan xabar/);
+  assert.match(admin[0].params.text, /@vali_uz/);
+  assert.match(admin[0].params.text, /77/);
+  assert.equal(admin[1].method, "forwardMessage");
+  assert.equal(admin[1].params.from_chat_id, 77);
+});
+
+test("/start: foydalanuvchi saqlanadi va adminga ID, ism, username yuboriladi", async () => {
+  resetMemoryStores(); reset();
+  await post(update("/start", { firstName: "Laylo", username: "laylo_01", id: 501 }));
+  let note = toAdmin().find((c) => /Yangi foydalanuvchi/.test(c.params.text || ""));
+  assert.ok(note, "adminga xabar keldi");
+  assert.match(note.params.text, /Laylo/);
+  assert.match(note.params.text, /@laylo_01/);
+  assert.match(note.params.text, /501/);
+  assert.match(note.params.text, /Jami foydalanuvchilar: <b>1<\/b>/);
+  reset();
+  await post(update("/start", { firstName: "Laylo", username: "laylo_01", id: 501 }));
+  note = toAdmin().find((c) => /Qayta \/start/.test(c.params.text || ""));
+  assert.ok(note, "qayta kirgani ham bildiriladi");
+});
+
+test("admin: /start'da admin paneli, «Foydalanuvchilar» ro'yxati", async () => {
+  resetMemoryStores(); reset();
+  await post(update("/start", { firstName: "Bek", username: "bek", id: 601 }));
+  await post(update("/start", { firstName: "Admin", id: ADMIN }));
+  const panel = toAdmin().find((c) => c.params.text === T.ADMIN_PANEL);
+  assert.ok(panel, "admin paneli chiqdi");
+  const keys = panel.params.reply_markup.keyboard.flat().map((b) => b.text ?? b);
+  assert.deepEqual(keys, [T.BTN_USERS, T.BTN_BROADCAST]);
+  assert.ok(toAdmin().some((c) => /Yangi foydalanuvchi/.test(c.params.text || "") && /Admin/.test(c.params.text)), "admin o'zi ham foydalanuvchi sifatida bildiriladi");
+  reset();
+  await post(update(T.BTN_USERS, { firstName: "Admin", id: ADMIN }));
+  const list = toAdmin().find((c) => /Foydalanuvchilar: 2 ta/.test(c.params.text || ""));
+  assert.ok(list, "ro'yxat chiqdi");
+  assert.match(list.params.text, /Bek/);
+  assert.match(list.params.text, /@bek/);
+  assert.match(list.params.text, /601/);
+  assert.match(list.params.text, /\d\d\.\d\d\.\d{4} \d\d:\d\d/);
+});
+
+test("admin: «Hammaga xabar yuborish» → yozilgan xabar barcha foydalanuvchilarga boradi; bekor qilsa yuborilmaydi", async () => {
+  resetMemoryStores(); reset();
+  for (const id of [701, 702, 703]) await post(update("/start", { firstName: "U" + id, id }));
+  await post(update("/start", { firstName: "Admin", id: ADMIN }));
+  reset();
+  await post(update(T.BTN_BROADCAST, { id: ADMIN }));
+  assert.equal(toAdmin().at(-1).params.text, T.BROADCAST_ASK);
+  await post(update(T.BTN_CANCEL, { id: ADMIN }));
+  await post(update("tekshiruv", { id: ADMIN }));
+  assert.equal(calls.filter((c) => c.method === "copyMessage").length, 0, "bekor qilingach yuborilmaydi");
+  reset();
+  await post(update(T.BTN_BROADCAST, { id: ADMIN }));
+  await post(update("Yangi yil muborak, do'stlar!", { id: ADMIN }));
+  const copies = calls.filter((c) => c.method === "copyMessage");
+  assert.deepEqual(copies.map((c) => c.params.chat_id).sort(), [701, 702, 703]);
+  assert.ok(copies.every((c) => c.params.from_chat_id === ADMIN));
+  assert.match(toAdmin().at(-1).params.text, /Xabar yuborildi: <b>3<\/b>/);
 });
 
 test("maxfiy kalitsiz yoki noto'g'ri kalit bilan kelgan so'rov rad etiladi", async () => {
@@ -161,7 +231,7 @@ test("/api/setup: webhook, buyruqlar, tavsif va menyu tugmasi qo'yiladi; qayta c
   const hook = calls.find((c) => c.method === "setWebhook").params;
   assert.equal(hook.url, `${SITE}/api/bot`);
   assert.equal(hook.secret_token, await webhookSecret(TOKEN));
-  assert.deepEqual(hook.allowed_updates, ["message"]);
+  assert.deepEqual(hook.allowed_updates, ["message", "callback_query"]);
   assert.equal(hook.drop_pending_updates, undefined); // kutib turgan /start'lar o'chmaydi
   assert.equal(state.description, T.DESCRIPTION);
   assert.equal(state.short, T.SHORT_DESCRIPTION);
@@ -207,4 +277,18 @@ test("matnlar Telegram chegaralariga sig'adi", () => {
   assert.ok(T.SHORT_DESCRIPTION.length <= 120, "qisqa tavsif 120 belgidan oshmasin");
   for (const c of T.COMMANDS) assert.ok(/^[a-z0-9_]{1,32}$/.test(c.command) && c.description.length <= 256);
   assert.ok(T.SITE_URL.startsWith("https://"), "Web App faqat https manzil bilan ishlaydi");
+});
+
+test("admin: ko'p foydalanuvchi bo'lsa «Davom ettirish» tugmasi qolganlariga yuboradi", async () => {
+  const { setAdminState } = await import("../src/store.mjs");
+  resetMemoryStores(); reset();
+  for (const id of [801, 802, 803]) await post(update("/start", { firstName: "U" + id, id }));
+  await setAdminState({ job: { chatId: ADMIN, messageId: 5, from: 1, ok: 1, fail: 0 } });
+  reset();
+  await post(callback("broadcast:continue"));
+  assert.deepEqual(calls.filter((c) => c.method === "copyMessage").map((c) => c.params.chat_id).sort(), [802, 803]);
+  assert.match(toAdmin().at(-1).params.text, /Xabar yuborildi: <b>3<\/b>/);
+  reset();
+  await post(callback("broadcast:continue", 801));   // admin bo'lmagan odam bosa hech narsa bo'lmaydi
+  assert.equal(calls.filter((c) => c.method === "copyMessage").length, 0);
 });

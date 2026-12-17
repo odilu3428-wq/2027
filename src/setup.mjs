@@ -19,7 +19,7 @@ export async function configureBot(token, siteUrl, { client } = {}) {
   const before = await api.getWebhookInfo();
   await api.setWebhook(webhookUrl, {
     secret_token: await webhookSecret(token),
-    allowed_updates: ["message"],
+    allowed_updates: ["message", "callback_query"],
     max_connections: 40,
   });
   if (before.url !== webhookUrl) changed.push("webhook");

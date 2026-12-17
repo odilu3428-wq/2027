@@ -78,3 +78,28 @@ export const SHORT_DESCRIPTION = "Yangi 2027-yil uchun sehrli tabrik 🎄 Yangi 
 
 // Menyudagi buyruqlar
 export const COMMANDS = [{ command: "start", description: "Tabrikni olish 🎄" }];
+
+// ---------- Admin ----------
+// Admin (bot egasi) Telegram ID raqami(lari)
+export const ADMIN_IDS = [5882026611];
+
+export const BTN_USERS = "👥 Foydalanuvchilar";
+export const BTN_BROADCAST = "📢 Hammaga xabar yuborish";
+export const BTN_CANCEL = "❌ Bekor qilish";
+
+export const ADMIN_PANEL = `👑 <b>Admin paneli</b>\n\nPastdagi tugmalardan foydalaning:\n${BTN_USERS} — botga kirganlar ro'yxati\n${BTN_BROADCAST} — hammaga xabar jo'natish`;
+export const ADMIN_HINT = `👑 Pastdagi tugmalardan birini tanlang.`;
+export const BROADCAST_ASK = `📢 Hammaga yubormoqchi bo'lgan xabaringizni yozing.\nMatn, rasm, video yoki ovozli xabar bo'lishi mumkin.\n\nBekor qilish uchun «${BTN_CANCEL}» ni bosing.`;
+export const BROADCAST_CANCELLED = `❌ Bekor qilindi.`;
+export const BROADCAST_START = (n) => `⏳ Xabar ${n} ta foydalanuvchiga yuborilmoqda...`;
+export const BROADCAST_DONE = (ok, fail) => `✅ Xabar yuborildi: <b>${ok}</b> ta.` + (fail ? `\n⚠️ Yetib bormadi: ${fail} ta (botni bloklagan yoki o'chirib yuborgan).` : "");
+export const BROADCAST_MORE = (left) => `⏳ Yana ${left} ta foydalanuvchi qoldi. Davom ettirish uchun tugmani bosing.`;
+export const BTN_CONTINUE = "▶️ Davom ettirish";
+export const NO_USERS = `Hozircha foydalanuvchilar yo'q.`;
+
+// Oddiy foydalanuvchi bot'ga xabar yozganda
+export const ONLY_SITE = [
+  `🎄 Bu bot faqat <b>Yangi yil tabrigi</b> saytini ochish uchun. Iltimos, bu yerga xabar yozmang 🙏`,
+  ``,
+  `✅ Xabaringiz adminga yuborildi.`,
+].join("\n");
