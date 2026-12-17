@@ -7,6 +7,8 @@ export function isLocked(now = Date.now()) {
   return now < OPEN_AT;
 }
 
+import { startSnow } from "./snow.js";
+
 const pad = (n) => String(n).padStart(2, "0");
 
 // Sanoq ekranini ko'rsatadi; vaqt tugaganda onOpen() chaqiriladi
@@ -26,6 +28,8 @@ export function showCountdown(onOpen) {
     <p class="cd-note">✨ Bu sehrli tabrik <b>Yangi yil kuni</b>, 1-yanvar soat 00:00 da (Toshkent vaqti) ochiladi.<br>Ungacha kuting! Sahifani yopmasangiz, vaqt kelganda o'zi ochiladi 🎄</p>
     <p class="cd-now">Hozir Toshkentda: <span data-k="now">--:--</span></p>`;
   document.body.appendChild(el);
+  let stopSnow = () => {};
+  try { stopSnow = startSnow(el); } catch (e) { console.warn("qor:", e); }
   const f = {}; el.querySelectorAll("[data-k]").forEach((n) => (f[n.dataset.k] = n));
   let timer = 0;
   const tick = () => {
@@ -36,6 +40,7 @@ export function showCountdown(onOpen) {
       clearInterval(timer);
       document.documentElement.classList.remove("locked");
       el.classList.add("cd-open");
+      setTimeout(() => stopSnow(), 1150);
       setTimeout(() => el.remove(), 1200);
       onOpen();
       return;
