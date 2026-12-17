@@ -74,3 +74,4 @@ npm test
 Sinovlar haqiqiy Telegram'ga ulanmaydi: soxta Telegram server ishga tushadi va bot unga xabar yuboradi.
 
 > Netlify: fayllar papkasiz turgani uchun netlify.toml ularni build paytida papkalarga joylaydi.
+
