@@ -1,9 +1,9 @@
-# Telegram bot: fayllar GitHub'ga papkasiz yuklangan bo'lsa ham ishlaydi.
-# Build paytida fayllar kerakli papkalarga joylab chiqiladi.
+# Bitta loyiha: tabrik sayti (bosh sahifa) + Telegram bot (funksiyalar).
+# Netlify har push'da: bot testlari → sayt yig'iladi (sayt/ → dist/) → bot rasmlari va holat sahifasi qo'shiladi.
 # Token faqat Netlify sozlamalarida: BOT_TOKEN.
 [build]
-  publish = "public"
-  command = "mkdir -p netlify/functions src public test && cp bot.mjs setup.mjs deploy-succeeded.mjs netlify/functions/ && cp bot-core.mjs src/bot.mjs && cp setup-core.mjs src/setup.mjs && cp env.mjs texts.mjs src/ && cp index.html tabrik-2027.jpg public/ && cp bot.test.mjs test/ && npm test"
+  publish = "dist"
+  command = "npm test && npm --prefix sayt ci && npm --prefix sayt run build -- --outDir ../dist --emptyOutDir && cp -r public/. dist/"
 
 [build.environment]
   NODE_VERSION = "22"
@@ -17,4 +17,21 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Sahifa har safar tekshiriladi: yangi versiya darhol ko'rinadi
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Vite fayl nomiga xesh qo'shadi, shuning uchun uzoq keshlash xavfsiz
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Bot holati sahifasi qidiruvga chiqmasin
+[[headers]]
+  for = "/holat/*"
+  [headers.values]
     X-Robots-Tag = "noindex"
