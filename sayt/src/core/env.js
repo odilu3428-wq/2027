@@ -6,4 +6,7 @@ export const isMobile = matchMedia("(max-width: 820px)").matches || /Android|iPh
 export const quality = isMobile ? 0.7 : 1;
 // 3D ishlamasa: qor yog'ayotgan oddiy tabrik ko'rinadi, qora ekran emas.
 // "no3d" — brauzer 3D'ni umuman qo'llamaydi; "gl-lost" — GPU vaqtincha yo'qoldi (skroll joyi saqlanadi)
-export function showFallback(on = true, kind = "no3d") { document.body.classList.toggle(kind, on); }
+export function showFallback(on = true, kind = "no3d") {
+  document.body.classList.toggle(kind, on);
+  if (on && kind === "no3d") document.documentElement.classList.remove("wait");
+}

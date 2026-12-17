@@ -4,6 +4,12 @@ import "./style.css";
 import { showFallback } from "./core/env.js";
 import { isLocked, showCountdown } from "./ui/countdown.js";
 
+// Telefonda ilovadagidek: ikki barmoq bilan kattalashtirish va ikki marta bosib kattalashtirish o'chiriladi (iOS meta'ni e'tiborsiz qoldiradi)
+["gesturestart", "gesturechange"].forEach((ev) => addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let lastTouchEnd = 0;
+addEventListener("touchend", (e) => { const now = Date.now(); if (now - lastTouchEnd < 300 && e.cancelable) e.preventDefault(); lastTouchEnd = now; }, { passive: false });
+
 // Yangilanganda har doim boshidan (koinotdan) boshlanadi
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 scrollTo(0, 0);

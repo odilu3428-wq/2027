@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" class="wait">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Yangi yil muborak, 2027!</title>
   <meta name="description" content="Koinotdan Yerga, qorli tunga tushib, bezatilgan archa oldiga keling: Yangi 2027-yil.">
   <meta property="og:title" content="Yangi yil muborak, 2027!">
@@ -17,7 +17,7 @@
     #loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
       background:radial-gradient(120% 90% at 50% 40%,#0b1430 0%,#02040d 70%);color:#f4ead2;text-align:center;padding:24px;
       font-family:"Golos Text",system-ui,sans-serif;transition:opacity .9s ease,visibility .9s}
-    body.ready #loader,body.no3d #loader{opacity:0;visibility:hidden;pointer-events:none}
+    body.started #loader,body.no3d #loader{opacity:0;visibility:hidden;pointer-events:none}
     #loader .ld-star{width:54px;height:54px;color:#f3c969;animation:ld-spin 2.4s linear infinite;filter:drop-shadow(0 0 14px rgba(243,201,105,.55))}
     #loader .ld-title{margin:0;font-family:"Unbounded",system-ui,sans-serif;font-weight:600;font-size:clamp(20px,5.2vw,30px);letter-spacing:.02em}
     #loader .ld-dots::after{content:"";animation:ld-dots 1.5s steps(4) infinite}
@@ -26,7 +26,13 @@
     @keyframes ld-dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
     @media (prefers-reduced-motion:reduce){#loader .ld-star{animation:none}}
     /* Teskari sanoq (yangi yilgacha) */
-    html.locked,html.locked body{overflow:hidden}
+    html.locked,html.locked body,html.wait,html.wait body{overflow:hidden}
+    /* telefonda ilovadagidek: ikki barmoq bilan kattalashtirib bo'lmaydi, faqat yuqoriga-pastga surish */
+    html,body{touch-action:pan-y;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+    #loader.tap{cursor:pointer}
+    #loader.tap .ld-star{animation-duration:6s}
+    #loader.tap .ld-sub{opacity:1;color:#f3c969;font-size:clamp(16px,4.4vw,19px);animation:ld-pulse 1.6s ease-in-out infinite}
+    @keyframes ld-pulse{50%{opacity:.55}}
     html.locked #loader{opacity:0;visibility:hidden}
     #countdown{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;
       background:radial-gradient(120% 90% at 50% 35%,#13204a 0%,#050916 65%,#02040d 100%);color:#f4ead2;font-family:"Golos Text",system-ui,sans-serif;transition:opacity 1.1s ease}
@@ -42,12 +48,13 @@
     #countdown .cd-note{margin:0;max-width:360px;font-size:clamp(13px,3.6vw,15px);line-height:1.55;opacity:.8}
     #countdown .cd-now{margin:0;font-size:13px;opacity:.55;font-variant-numeric:tabular-nums}
   </style>
+  <script src="https://telegram.org/js/telegram-web-app.js?59" async onload="try{const w=Telegram.WebApp;w.ready();w.expand();w.disableVerticalSwipes&&w.disableVerticalSwipes();w.setHeaderColor&&w.setHeaderColor('#02040d');w.setBackgroundColor&&w.setBackgroundColor('#02040d')}catch(e){}"></script>
 </head>
 <body>
   <div id="loader" role="status" aria-live="polite">
     <svg class="ld-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2 9.5 4.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5M3.3 7l3.4.9M3.3 7l.9-3.4M20.7 17l-3.4-.9M20.7 17l-.9 3.4M3.3 17l.9 3.4M3.3 17l3.4-.9M20.7 7l-.9-3.4M20.7 7l-3.4.9"/></svg>
-    <p class="ld-title">Iltimos, kutib turing<span class="ld-dots"></span></p>
-    <p class="ld-sub">Yangi yil sahnasi tayyorlanmoqda. Ovozni balandroq qiling 🔊</p>
+    <p class="ld-title">Iltimos, biroz kuting<span class="ld-dots"></span></p>
+    <p class="ld-sub">Sehrli tabrik yuklanmoqda. Ovozni balandroq qiling 🔊</p>
   </div>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="clouds" id="clouds" aria-hidden="true"></div>

@@ -5,6 +5,7 @@ import { $ } from "../core/env.js";
 
 export const song = $("song");
 export let ac = null, soundOn = false, noiseBuf = null;
+export const isSoundOn = () => soundOn;
 export function startSong() { song.muted = false; const p = song.play(); if (p && p.catch) p.catch(() => {}); }
 song.addEventListener("pause", () => { if (soundOn && !document.hidden) setTimeout(startSong, 150); });
 document.addEventListener("visibilitychange", () => {

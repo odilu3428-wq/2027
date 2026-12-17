@@ -17,7 +17,8 @@ import { createElfCrowd } from "./characters/elfCrowd.js";
 import { hero, rig, deer, trail, animateDeer, animateQor, emitTrail, updateTrail, clearTrail } from "./characters/sleighTeam.js";
 import { createEarth } from "./world/earth.js";
 import { FilmShader } from "./shaders/film.js";
-import { sfxBoom, sfxBells, sfxWhoosh, sfxChime, sfxTick } from "./audio/music.js";
+import { sfxBoom, sfxBells, sfxWhoosh, sfxChime, sfxTick, isSoundOn } from "./audio/music.js";
+import { openGate } from "./ui/gate.js";
 
 
 /* ---------- renderer ---------- */
@@ -872,7 +873,8 @@ const ORB_A = 0.47, ORB_B = 0.72, ORB_VMAX = 1 / 15, ORB_VBACK = 1 / 5, SP_W = 6
 function updateCamera(t, dt) {
   const scrolled = clamp(scrollY / scrollMax);
   // 1) aylanish: kamera archa oldiga yetib kelgandan keyingina boshlanadi
-  let orbTarget = sp >= ORB_A - 0.005 ? smooth(ORB_A, ORB_B, scrolled) : 0, vmax = ORB_VMAX, gain = 0.8;
+  // kamera archa oldiga yetgach, aylanish o'zi (ilovadagidek) davom etadi: ko'p surish shart emas
+  let orbTarget = sp >= ORB_A - 0.005 ? 1 : 0, vmax = ORB_VMAX, gain = 0.8;
   // foydalanuvchi archadan yuqoriga qaytmoqchi: 360° va 0° bir xil ko'rinadi, shuning uchun aylana
   // qisqa tomondan tez yopiladi (to'liq aylangan bo'lsa, kutishsiz darhol yuqoriga uchadi)
   if (scrolled < ORB_A - 0.01 && orbS > 0) {
@@ -1090,7 +1092,7 @@ function prewarm() {
 Promise.race([Promise.all(ASSET_LOADS), new Promise((r) => setTimeout(r, 12000))]).then(() => {
   for (const tx of earthTextures) if (tx.image) renderer.initTexture(tx);
   prewarm();
-  requestAnimationFrame(() => { lastT = performance.now(); frame(); requestAnimationFrame(() => document.body.classList.add("ready")); });
+  requestAnimationFrame(() => { lastT = performance.now(); frame(); requestAnimationFrame(() => { document.body.classList.add("ready"); openGate(isSoundOn); }); });
 });
 // faqat sinov yig'masida (npm run build -- --mode qa): hikoya holatini avtomatik testlar o'qiy oladi
 if (QA) window.__yy = { get s() { return { sp, orbS, orbV, orbitDone, allArrived, launchState, launchU, finaleDone, finaleOn, timers: timers.length, qLevel, pr, fw: fwCount, hint: hintO, inSpace: sp < 0.2, cam: camera.position.toArray(), hero: hero.position.toArray(), heroHost: hero.parent === scene ? 1 : 0 }; } };

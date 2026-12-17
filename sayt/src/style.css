@@ -6,6 +6,7 @@ body{color:#f4f6ff;font-family:"Golos Text",system-ui,sans-serif;overflow-x:hidd
 #gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;opacity:0;transition:opacity 1.2s ease}
 body.ready #gl{opacity:1}
 .track{height:2200svh}
+@media (pointer:coarse){.track{height:1300svh}}   /* telefonda kamroq surish kifoya */
 .flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#fff6dd,#ffd29a 40%,transparent 75%);opacity:0;pointer-events:none;}
 .letterbox{position:fixed;inset:0;pointer-events:none}
 .letterbox::before,.letterbox::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform 2.2s cubic-bezier(.7,0,.2,1) .4s}
