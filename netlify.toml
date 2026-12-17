@@ -1,13 +1,15 @@
-# Telegram bot: Netlify'da shu repo alohida loyiha sifatida ulanadi (saytga tegmaydi).
+# Telegram bot: fayllar GitHub'ga papkasiz yuklangan bo'lsa ham ishlaydi.
+# Build paytida fayllar kerakli papkalarga joylab chiqiladi.
 # Token faqat Netlify sozlamalarida: BOT_TOKEN.
 [build]
   publish = "public"
-  command = "npm test"
+  command = "mkdir -p netlify/functions src public test && cp bot.mjs setup.mjs deploy-succeeded.mjs netlify/functions/ && cp bot-core.mjs src/bot.mjs && cp setup-core.mjs src/setup.mjs && cp env.mjs texts.mjs src/ && cp index.html tabrik-2027.jpg public/ && cp bot.test.mjs test/ && npm test"
 
 [build.environment]
   NODE_VERSION = "22"
 
 [functions]
+  directory = "netlify/functions"
   node_bundler = "esbuild"
 
 [[headers]]
@@ -16,8 +18,3 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Robots-Tag = "noindex"
-
-# Kompyuterda sinash uchun (netlify dev): oddiy statik sahifa + funksiyalar
-[dev]
-  framework = "#static"
-  publish = "public"
