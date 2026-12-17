@@ -1,0 +1,16 @@
+{
+  "name": "yangi-yil-2027-telegram-bot",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Yangi yil 2027 tabrik boti: grammY + Netlify Functions (webhook)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "grammy": "^1.48.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

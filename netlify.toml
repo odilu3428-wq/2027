@@ -1,0 +1,23 @@
+# Telegram bot: Netlify'da shu repo alohida loyiha sifatida ulanadi (saytga tegmaydi).
+# Token faqat Netlify sozlamalarida: BOT_TOKEN.
+[build]
+  publish = "public"
+  command = "npm test"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Robots-Tag = "noindex"
+
+# Kompyuterda sinash uchun (netlify dev): oddiy statik sahifa + funksiyalar
+[dev]
+  framework = "#static"
+  publish = "public"
