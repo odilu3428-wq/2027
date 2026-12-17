@@ -1,0 +1,25 @@
+# Netlify har push'da o'zi yig'adi: npm install → npm run build → dist papkasini chiqaradi
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Sahifa har safar tekshiriladi, shuning uchun yangi versiya darhol ko'rinadi
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Vite fayl nomiga xesh qo'shadi, shuning uchun skript va uslubni uzoq keshlash xavfsiz
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
