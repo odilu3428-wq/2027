@@ -1,6 +1,6 @@
 // Yangi yilgacha teskari sanoq. Vaqt O'zbekiston (Toshkent, UTC+5) bo'yicha: telefon qaysi mintaqada bo'lmasin,
 // tabrik hamma joyda bir paytda ochiladi. Sinab ko'rish uchun manzil oxiriga ?ochish qo'shiladi.
-export const OPEN_AT = Date.UTC(2026, 11, 17, 18, 10, 0);   // VAQTINCHA SINOV: bugun 23:10 Toshkent. Asli: Date.UTC(2026, 11, 31, 19, 0, 0) = 1-yanvar 00:00
+export const OPEN_AT = Date.UTC(2026, 11, 31, 19, 0, 0);   // 2027-yil 1-yanvar, 00:00 Toshkent vaqti (Yangi yil kirgan payt)
 
 export function isLocked(now = Date.now()) {
   if (/[?&]ochish\b/.test(location.search)) return false;
