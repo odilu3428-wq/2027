@@ -31,12 +31,18 @@ export function greeting(name) {
     `Yangi yilda yaqinlaringiz doim yoningizda, yuzingizda tabassum, uyingizda bayram ruhi bo'lsin! 💫`,
     ``,
     `Siz uchun maxsus <b>sehrli tabrik</b> tayyorlab qo'yilgan 🎁 Uni ochish yo'li pastda 👇`,
+    ``,
+    `⏳ <b>Diqqat:</b> bu bot sehrli tabrikni <b>Yangi yil kuni</b>, 1-yanvar soat 00:00 da (Toshkent vaqti) ochadi. ` +
+      `Ungacha sahifada Yangi yilgacha qolgan vaqt sanalib turadi, iltimos, kuting! 🎄`,
   ].join("\n");
 }
 
 // Tabrikdan keyingi xabar: qanday ochish (tugmalar shu xabar ostida turadi)
 export const HOW_TO = [
   `🎁 <b>Tabrikni qanday ko'rish mumkin:</b>`,
+  ``,
+  `⏳ Sehrli tabrik <b>Yangi yil kuni, 1-yanvar soat 00:00 da</b> ochiladi. Ungacha tugmani bossangiz, ` +
+    `Yangi yilgacha qolgan vaqtni ko'rasiz. O'sha kuni qaytib kiring!`,
   ``,
   `1️⃣ Pastdagi «${BUTTON_OPEN}» tugmasini bosing.`,
   `2️⃣ Telefoningiz ovozini baland qiling 🔊`,
@@ -51,11 +57,13 @@ export const HOW_TO = [
 export const OTHER = [
   `🎄 Tabrikni ko'rish uchun pastdagi «${BUTTON_OPEN}» tugmasini bosing.`,
   `Hammasini boshidan ko'rish uchun /start ni yuboring.`,
+  `⏳ Sehrli tabrik Yangi yil kuni, 1-yanvar soat 00:00 da ochiladi.`,
 ].join("\n");
 
 // Bot bilan suhbat bo'sh bo'lganda ("Bu bot nima qila oladi?") ko'rinadigan matn, 512 belgigacha
 export const DESCRIPTION = [
   `🎄 Yangi 2027-yil uchun maxsus sehrli tabrik!`,
+  `⏳ Bu bot sehrli tabrikni Yangi yil kuni (1-yanvar, 00:00, Toshkent vaqti) ochadi. Ungacha kuting!`,
   ``,
   `1. «Start» tugmasini bosing.`,
   `2. «🎄 Tabrikni ochish» tugmasini bosing.`,
@@ -66,7 +74,7 @@ export const DESCRIPTION = [
 ].join("\n");
 
 // Bot profilida va ulashilganda ko'rinadigan qisqa matn, 120 belgigacha
-export const SHORT_DESCRIPTION = "Yangi 2027-yil uchun sehrli tabrik 🎄 Start bosing, tabrikni oching va ekranni tepaga suring ✨";
+export const SHORT_DESCRIPTION = "Yangi 2027-yil uchun sehrli tabrik 🎄 Yangi yil kuni, 1-yanvar 00:00 da ochiladi. Ungacha kuting ✨";
 
 // Menyudagi buyruqlar
 export const COMMANDS = [{ command: "start", description: "Tabrikni olish 🎄" }];
