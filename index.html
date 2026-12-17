@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Yangi yil 2027 boti</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 5 L85 90 H15 Z' fill='%2316543F'/><circle cx='50' cy='10' r='8' fill='%23F3C969'/></svg>">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #e8ecff;
+      background: radial-gradient(ellipse at 50% 0%, #1a2350 0%, #070a1a 60%, #03040b 100%);
+    }
+    main { width: min(560px, 100%); }
+    .poster { width: 100%; border-radius: 18px; display: block; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55); }
+    .card {
+      margin-top: 18px; padding: 20px 22px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    h1 { margin: 0 0 6px; font-size: 21px; }
+    p { margin: 8px 0; }
+    ol { margin: 8px 0; padding-left: 22px; }
+    li { margin: 4px 0; }
+    code { background: rgba(255, 255, 255, 0.1); padding: 1px 6px; border-radius: 6px; }
+    .btn {
+      display: inline-block; margin-top: 10px; padding: 12px 20px; border-radius: 12px;
+      background: linear-gradient(180deg, #ffe395, #e3a43c); color: #2a1600; font-weight: 700; text-decoration: none;
+    }
+    .muted { color: #9aa4cc; font-size: 14px; word-break: break-word; }
+  </style>
+</head>
+<body>
+<main>
+  <img class="poster" src="/tabrik-2027.jpg?v=1" alt="Yangi yil 2027 tabrigi">
+  <div class="card" id="status"><h1>⏳ Bot tekshirilmoqda…</h1></div>
+</main>
+<script>
+  const box = document.getElementById("status");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const redeploy = "<li>So'ng <b>Deploys</b> bo'limida <b>Trigger deploy → Deploy project</b> ni bosing va 1-2 daqiqadan keyin shu sahifani yangilang.</li>";
+  const views = {
+    no_token: () => `
+      <h1>⚠️ BOT_TOKEN qo'shilmagan</h1>
+      <ol>
+        <li>Netlify'da shu loyihani oching: <b>Project configuration → Environment variables → Add a variable</b>.</li>
+        <li>Key: <code>BOT_TOKEN</code>, Value: BotFather bergan token. Saqlang.</li>
+        ${redeploy}
+      </ol>`,
+    bad_token: () => `
+      <h1>❌ BOT_TOKEN noto'g'ri</h1>
+      <p>Telegram bu tokenni qabul qilmadi (balki BotFather'da yangilangandir).</p>
+      <ol>
+        <li>@BotFather → <code>/mybots</code> → botingiz → <b>API Token</b> dan to'g'ri tokenni oling.</li>
+        <li>Netlify: <b>Project configuration → Environment variables</b> da <code>BOT_TOKEN</code> qiymatini almashtiring.</li>
+        ${redeploy}
+      </ol>`,
+    not_production: () => `
+      <h1>ℹ️ Bu sinov nusxasi</h1>
+      <p>Bot faqat loyihaning asosiy manzilida sozlanadi. Asosiy manzilni oching.</p>`,
+    telegram_error: (d) => `
+      <h1>❌ Telegram bilan bog'lanib bo'lmadi</h1>
+      <p class="muted">${esc(d.detail || "")}</p>
+      <p>Bir daqiqadan keyin sahifani yangilab ko'ring.</p>`,
+    ok: (d) => {
+      const recent = d.lastError && d.lastErrorDate && Date.now() / 1000 - d.lastErrorDate < 3600;
+      return `
+        <h1>✅ Bot ishlayapti!</h1>
+        <p><b>${esc(d.bot.name)}</b> — @${esc(d.bot.username)}</p>
+        <p>Telegram'da botni oching va <b>Start</b> ni bosing: rasm, tabrik va «🎄 Tabrikni ochish» tugmasi keladi.</p>
+        <a class="btn" href="https://t.me/${encodeURIComponent(d.bot.username)}">Telegram'da ochish</a>
+        <p class="muted">Webhook: ${esc(d.webhookUrl)}${d.pending ? ` · navbatda ${d.pending} ta xabar` : ""}</p>
+        ${recent ? `<p class="muted">Oxirgi xato (${new Date(d.lastErrorDate * 1000).toLocaleString()}): ${esc(d.lastError)}</p>` : ""}`;
+    },
+  };
+  fetch("/api/setup", { cache: "no-store" })
+    .then((r) => r.json())
+    .then((d) => { box.innerHTML = (d.ok ? views.ok : views[d.error] || views.telegram_error)(d); })
+    .catch(() => { box.innerHTML = "<h1>⚠️ Holatni bilib bo'lmadi</h1><p>Sahifani yangilab ko'ring.</p>"; });
+</script>
+</body>
+</html>
