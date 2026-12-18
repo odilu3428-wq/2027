@@ -4,9 +4,9 @@
 // Faqat 2D canvas, sahnaga (three.js) bog'liq emas.
 
 const COL = 2;              // ustun kengligi, px (qor balandligi xaritasi)
-const CAP = 19;             // eng ko'p qor qalinligi, px
-const ICE_AT = 6;           // shundan qalin bo'lsa, pastdan muzlay boshlaydi
-const ICE_MAX = 5.5;        // muz qatlamining eng qalin joyi
+const CAP = 15;             // eng ko'p qor qalinligi, px
+const ICE_AT = 5;           // shundan qalin bo'lsa, pastdan muzlay boshlaydi
+const ICE_MAX = 4.5;        // muz qatlamining eng qalin joyi
 const CYCLE = 600;          // aylanish, soniya (5 daqiqa kamayadi + 5 daqiqa qaytadi)
 const SAVE_KEY = "yy-qor-v1";
 
@@ -48,7 +48,7 @@ function grainPattern(ctx) {
   return ctx.createPattern(c, "repeat");
 }
 
-export function startSnow(root) {
+export function startSnow(root, sound = null) {
   const canvas = document.createElement("canvas");
   canvas.className = "cd-snow";
   canvas.setAttribute("aria-hidden", "true");
@@ -60,7 +60,7 @@ export function startSnow(root) {
   let W = 0, H = 0, dpr = 1;
   let surfaces = [];          // { kind, x0, n, sy:Float32Array, cap:Float32Array, h, ice, icicles }
   let flakes = [], bokeh = [];
-  let raf = 0, last = 0, simT = 0, saveT = 0, alive = true;
+  let raf = 0, last = 0, simT = 0, saveT = 0, soundT = 0, alive = true;
 
   // ---- sirtlar: qutilarning yuqori qirrasi va «2027» harflarining tepasi ----
   function boxSurface(r) {
@@ -155,7 +155,7 @@ export function startSnow(root) {
       s.icicles = makeIcicles(s);
     });
     surfaces = next;
-    const want = Math.round(Math.min(230, Math.max(70, (W * H) / 2600)));
+    const want = Math.round(Math.min(320, Math.max(90, (W * H) / 1900)));
     while (flakes.length < want) flakes.push(newFlake(true));
     flakes.length = want;
     while (bokeh.length < 6) bokeh.push(newBokeh(true));
@@ -171,12 +171,15 @@ export function startSnow(root) {
       x: Math.random() * (W + 60) - 30,
       y: anywhere ? Math.random() * H : -10 - Math.random() * 40,
       z,
-      r: 0.7 + 3.1 * Math.pow(z, 1.6),
+      r: 1 + 3.2 * Math.pow(z, 1.5),
       vy: 22 + 58 * z + Math.random() * 10,
       ph: Math.random() * 6.28,
       sw: 6 + Math.random() * 16,
       sf: 0.6 + Math.random() * 1.1,
       on: Math.random(),       // qor kamayganda ba'zi parchalar "dam oladi"
+      rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 2,
+      // yaqindagi yirik parchalar bir nechta kristall yopishgan "lappak" bo'ladi
+      blobs: z > 0.55 ? Array.from({ length: 2 + Math.floor(Math.random() * 3) }, () => [(Math.random() - 0.5) * 1.3, (Math.random() - 0.5) * 1.1, 0.55 + Math.random() * 0.5]) : null,
     };
   }
 
@@ -345,12 +348,12 @@ export function startSnow(root) {
     ctx.clearRect(0, 0, W, H);
 
     // qor kamayadigan paytda parchalar ham kamroq
-    const share = 0.45 + 0.55 * ((f - 0.55) / 0.45);
+    const share = 0.65 + 0.35 * ((f - 0.55) / 0.45);
 
     // 1) uzoqdagi va o'rtadagi parchalar (sirtdan orqada/oldida)
     for (const p of flakes) {
       const py = p.y;
-      p.y += p.vy * dtReal;
+      p.y += p.vy * (0.85 + 0.25 * Math.sin(simT * p.sf * 1.7 + p.ph)) * dtReal;
       p.x += (wind * (0.4 + p.z) + Math.sin(simT * p.sf + p.ph) * p.sw * 0.6) * dtReal;
       if (p.y > H + 10 || p.x < -40 || p.x > W + 40) { Object.assign(p, newFlake(false)); continue; }
       const visible = p.on < share;
@@ -362,6 +365,7 @@ export function startSnow(root) {
           if (py < top && p.y >= top) {
             if (hash(p.ph * 91.7 + s.x0) < 0.62) {             // qolganlari orqadan/oldidan o'tib ketadi
               deposit(s, p.x, (0.55 + p.r * 0.32) * (SPEED > 1 ? 1.6 : 1), 4 + p.r * 2, f);
+              if (sound && p.z > 0.55) sound.pat(p.r);
               Object.assign(p, newFlake(false));
               break;
             }
@@ -370,8 +374,15 @@ export function startSnow(root) {
       }
       if (!visible || p.y < -8) continue;
       const size = p.r * 2.4;
-      ctx.globalAlpha = 0.35 + 0.6 * p.z;
-      ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
+      ctx.globalAlpha = 0.4 + 0.55 * p.z;
+      if (p.blobs) {
+        p.rot += p.spin * dtReal;
+        const c = Math.cos(p.rot), sn = Math.sin(p.rot);
+        for (const [bx, by, bs] of p.blobs) {
+          const ox = (bx * c - by * sn) * p.r, oy = (bx * sn + by * c) * p.r * 0.8, sz = size * bs;
+          ctx.drawImage(sprite, p.x + ox - sz / 2, p.y + oy - sz / 2, sz, sz);
+        }
+      } else ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
 
@@ -388,6 +399,8 @@ export function startSnow(root) {
     }
     ctx.globalAlpha = 1;
 
+    soundT += dtReal;
+    if (sound && soundT > 0.25) { soundT = 0; sound.update(share, simT); }
     saveT += dtReal;
     if (saveT > 4) { saveT = 0; save(); }
   }

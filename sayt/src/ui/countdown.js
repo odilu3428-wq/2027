@@ -8,6 +8,7 @@ export function isLocked(now = Date.now()) {
 }
 
 import { startSnow } from "./snow.js";
+import { createSnowSound } from "./snowSound.js";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -29,7 +30,30 @@ export function showCountdown(onOpen) {
     <p class="cd-now">Hozir Toshkentda: <span data-k="now">--:--</span></p>`;
   document.body.appendChild(el);
   let stopSnow = () => {};
-  try { stopSnow = startSnow(el); } catch (e) { console.warn("qor:", e); }
+  let sound = null;
+  try { sound = createSnowSound(); } catch (e) { console.warn("qor ovozi:", e); }
+  try { stopSnow = startSnow(el, sound); } catch (e) { console.warn("qor:", e); }
+
+  // qor ovozi: brauzer ovozni faqat teginishdan keyin beradi
+  if (sound) {
+    const btn = document.createElement("button");
+    btn.className = "cd-sound";
+    btn.type = "button";
+    const hint = document.createElement("p");
+    hint.className = "cd-hint";
+    hint.textContent = "🔊 Qor yog'ishini eshitish uchun ekranga teging";
+    const paint = () => {
+      btn.textContent = sound.enabled ? "🔊" : "🔇";
+      btn.setAttribute("aria-label", sound.enabled ? "Qor ovozini o'chirish" : "Qor ovozini yoqish");
+      hint.hidden = sound.started || !sound.enabled;
+    };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); if (!sound.started && sound.enabled) sound.start(); else sound.toggle(); paint(); });
+    const first = (e) => { if (e.target === btn) return; sound.start(); paint(); };
+    el.addEventListener("pointerdown", first);
+    el.addEventListener("touchend", first);
+    el.append(btn, hint);
+    paint();
+  }
   const f = {}; el.querySelectorAll("[data-k]").forEach((n) => (f[n.dataset.k] = n));
   let timer = 0;
   const tick = () => {
@@ -40,6 +64,7 @@ export function showCountdown(onOpen) {
       clearInterval(timer);
       document.documentElement.classList.remove("locked");
       el.classList.add("cd-open");
+      if (sound) sound.stop();
       setTimeout(() => stopSnow(), 1150);
       setTimeout(() => el.remove(), 1200);
       onOpen();
